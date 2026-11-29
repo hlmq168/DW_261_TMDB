@@ -6,7 +6,7 @@ AS
 WITH genre_data AS (
     SELECT
         d.year,
-        g.genre_name,
+        bg.genre_name,
         f.movie_sk,
         bg.weight,
 
@@ -26,10 +26,6 @@ WITH genre_data AS (
     INNER JOIN
         `dsstmdb.tmdbdw.bridge_movie_genre` AS bg
         ON f.movie_sk = bg.movie_sk
-
-    INNER JOIN
-        `dsstmdb.tmdbdw.dim_genre` AS g
-        ON bg.genre_sk = g.genre_sk
 
     INNER JOIN
         `dsstmdb.tmdbdw.vw_movie_business_metrics` AS bm

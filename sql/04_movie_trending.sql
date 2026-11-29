@@ -19,7 +19,7 @@ SELECT
     bm.profit,
 
     STRING_AGG(
-        DISTINCT g.genre_name,
+        DISTINCT bg.genre_name,
         ', '
     ) AS genres
 
@@ -30,11 +30,6 @@ LEFT JOIN
     `dsstmdb.tmdbdw.bridge_movie_genre` bg
 ON
     bm.movie_sk = bg.movie_sk
-
-LEFT JOIN
-    `dsstmdb.tmdbdw.dim_genre` g
-ON
-    bg.genre_sk = g.genre_sk
 
 WHERE
     bm.popularity IS NOT NULL

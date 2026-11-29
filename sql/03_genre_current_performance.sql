@@ -3,7 +3,7 @@ CREATE OR REPLACE VIEW
 AS
 
 SELECT
-    g.genre_name,
+    bg.genre_name,
 
     COUNT(DISTINCT f.movie_sk) AS movie_count,
 
@@ -34,17 +34,12 @@ ON
     f.movie_sk = bg.movie_sk
 
 JOIN
-    `dsstmdb.tmdbdw.dim_genre` g
-ON
-    bg.genre_sk = g.genre_sk
-
-JOIN
     `dsstmdb.tmdbdw.vw_movie_business_metrics` bm
 ON
     f.movie_sk = bm.movie_sk
 
 WHERE
-    g.genre_name != 'Unknown'
+    bg.genre_name != 'Unknown'
 
 GROUP BY
-    g.genre_name;
+    bg.genre_name;
