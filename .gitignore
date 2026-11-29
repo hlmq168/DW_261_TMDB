@@ -10,7 +10,6 @@ test_investment.py
 *.egg-info/
 build/
 dist/
-*.json
 .pytest_cache/
 .env
 data/
