@@ -1,6 +1,6 @@
 from .connection import get_bigquery_client
 from .config import DSS_DATASET
-
+from google.cloud import bigquery
 def load_view(view_name):
 
     client = get_bigquery_client()
@@ -48,24 +48,20 @@ def load_content_features():
 
     genre_query = f"""
         SELECT
-            bg.movie_sk,
-            g.genre_name,
-            bg.weight
-        FROM `{DSS_DATASET}.bridge_movie_genre` bg
-        JOIN `{DSS_DATASET}.dim_genre` g
-        USING (genre_sk)
-        WHERE g.genre_name != 'Unknown'
+            movie_sk,
+            genre_name,
+            weight
+        FROM `{DSS_DATASET}.bridge_movie_genre`
+        WHERE genre_name != 'Unknown'
     """
 
     company_query = f"""
         SELECT
-            bc.movie_sk,
-            c.company_name,
-            bc.weight
-        FROM `{DSS_DATASET}.bridge_movie_company` bc
-        JOIN `{DSS_DATASET}.dim_company` c
-        USING (company_sk)
-        WHERE c.company_name != 'Unknown'
+            movie_sk,
+            company_name,
+            weight
+        FROM `{DSS_DATASET}.bridge_movie_company`
+        WHERE company_name != 'Unknown'
     """
 
     movie_query = f"""
@@ -90,15 +86,36 @@ def load_recommendation_movies():
 
     query = f"""
         SELECT
-            id,
-            title,
-            overview,
-            keywords,
-            genres,
-            release_date,
-            popularity
-        FROM `{DSS_DATASET}.stg_movies_clean`
-        WHERE id IS NOT NULL
+            m.tmdb_id AS id,
+            m.title,
+            m.overview,
+            k.keywords,
+            g.genres,
+            d.full_date AS release_date,
+            f.popularity
+        FROM `{DSS_DATASET}.dim_movie` AS m
+        JOIN `{DSS_DATASET}.fact_movie` AS f
+            ON f.movie_sk = m.movie_sk
+        JOIN `{DSS_DATASET}.dim_date` AS d
+            ON d.date_sk = f.release_date_sk
+        LEFT JOIN (
+            SELECT
+                movie_sk,
+                STRING_AGG(genre_name, ', ' ORDER BY genre_name) AS genres
+            FROM `{DSS_DATASET}.bridge_movie_genre`
+            WHERE genre_name != 'Unknown'
+            GROUP BY movie_sk
+        ) AS g
+            ON g.movie_sk = m.movie_sk
+        LEFT JOIN (
+            SELECT
+                movie_sk,
+                STRING_AGG(keyword_name, ', ' ORDER BY keyword_name) AS keywords
+            FROM `{DSS_DATASET}.bridge_movie_keyword`
+            GROUP BY movie_sk
+        ) AS k
+            ON k.movie_sk = m.movie_sk
+        WHERE m.tmdb_id IS NOT NULL
     """
 
     return client.query(query).to_dataframe()
@@ -108,7 +125,7 @@ def get_recommendation_source_metadata():
     client = get_bigquery_client()
 
     table = client.get_table(
-        f"{DSS_DATASET}.stg_movies_clean"
+        f"{DSS_DATASET}.dim_movie"
     )
 
     return {

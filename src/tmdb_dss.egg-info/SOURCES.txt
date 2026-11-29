@@ -11,6 +11,7 @@ src/tmdb_dss.egg-info/SOURCES.txt
 src/tmdb_dss.egg-info/dependency_links.txt
 src/tmdb_dss.egg-info/requires.txt
 src/tmdb_dss.egg-info/top_level.txt
+src/tmdb_dss/analytics/cache.py
 src/tmdb_dss/analytics/genre_prediction.py
 src/tmdb_dss/analytics/genre_trend.py
 src/tmdb_dss/analytics/trending.py
@@ -18,7 +19,6 @@ src/tmdb_dss/decision/budget_filter.py
 src/tmdb_dss/decision/decision_engine.py
 src/tmdb_dss/decision/investment_ranking.py
 src/tmdb_dss/decision/investment_strategy.py
-src/tmdb_dss/metrics/business_metrics.py
 src/tmdb_dss/recommendation/content_based.py
 src/tmdb_dss/recommendation/hybrid.py
 tests/test_connection.py
