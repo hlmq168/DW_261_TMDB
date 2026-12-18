@@ -25,9 +25,10 @@ def multilabel_tokenizer(text):
 class ContentBasedRecommender:
 
     FEATURE_WEIGHTS = {
-        "overview": 0.50,
-        "keywords": 0.40,
-        "genre": 0.10
+        "overview": 0.425,
+        "keywords": 0.34,
+        "genre": 0.085,
+        "title": 0.15,
     }
 
     CACHE_DIR = Path("data/recommendation_cache")
@@ -164,7 +165,7 @@ class ContentBasedRecommender:
     def _build_text_block(
         self,
         column,
-        max_features=50000
+        max_features=20000
     ):
 
         texts = self.movies[column].map(
@@ -172,11 +173,12 @@ class ContentBasedRecommender:
         )
 
         vectorizer = TfidfVectorizer(
-            analyzer="char_wb",
+            token_pattern=r"(?u)\b[a-zA-Z]{3,}\b",
+            stop_words="english",
             max_features=max_features,
-            min_df=5,
-            max_df=0.85,
-            ngram_range=(4, 7),
+            min_df=3,
+            max_df=0.90,
+            ngram_range=(1, 1),
             sublinear_tf=True,
             dtype=np.float32
         )
@@ -231,6 +233,25 @@ class ContentBasedRecommender:
 
         self.vectorizers[column] = vectorizer
 
+        return matrix.tocsr()
+
+    def _build_title_block(self):
+        titles = self.movies["title"].map(self._prepare_text)
+        vectorizer = TfidfVectorizer(
+            token_pattern=r"(?u)\b[a-zA-Z]{2,}\b",
+            ngram_range=(1, 2),
+            min_df=2,
+            max_features=100000,
+            sublinear_tf=True,
+            dtype=np.float32,
+        )
+
+        try:
+            matrix = vectorizer.fit_transform(titles)
+        except ValueError:
+            matrix = csr_matrix((len(self.movies), 0), dtype=np.float32)
+
+        self.vectorizers["title"] = vectorizer
         return matrix.tocsr()
 
     def _build_categorical_block(self, column):
@@ -394,12 +415,9 @@ class ContentBasedRecommender:
         self.features = {
             "overview": self._build_text_block("overview"),
             "keywords": self._build_multilabel_block("keywords"),
-            "genre": self._build_binary_genre_block("genres")
+            "genre": self._build_binary_genre_block("genres"),
+            "title": self._build_title_block(),
         }
-
-        print("\nBuilding word aggregation features...")
-
-        self._build_word_aggregation_features()
 
         self.feature_slices = {}
 
@@ -599,6 +617,7 @@ def load_or_build_recommender():
     )
 
     current_metadata = get_recommendation_source_metadata()
+    current_metadata["model_version"] = 2
 
     if (
         ContentBasedRecommender.MODEL_PATH.exists()

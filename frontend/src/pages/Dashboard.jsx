@@ -73,7 +73,8 @@ function Dashboard() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(`${API_URL}/dashboard/`, {
+        const refresh = reloadKey > 0 ? "?refresh=true" : "";
+        const response = await fetch(`${API_URL}/dashboard/${refresh}`, {
           signal: controller.signal,
         });
 
@@ -287,6 +288,14 @@ function Dashboard() {
             currently trending movies.
           </p>
         </div>
+        <button
+          className="dashboard-refresh-button"
+          type="button"
+          onClick={() => setReloadKey((key) => key + 1)}
+          disabled={loading}
+        >
+          Refresh data
+        </button>
       </div>
 
       {/* Overview */}

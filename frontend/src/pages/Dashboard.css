@@ -24,10 +24,39 @@
   color: #252b40;
 }
 
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
 .dashboard-header p {
   margin-top: 6px;
   color: #7b8194;
   font-size: 13px;
+}
+
+.dashboard-refresh-button {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border: 1px solid #dfe3f1;
+  border-radius: 8px;
+  background: #fff;
+  color: #4e5fc4;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-refresh-button:hover:not(:disabled) {
+  background: #f6f7ff;
+}
+
+.dashboard-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 .dashboard-empty {

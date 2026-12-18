@@ -1,8 +1,7 @@
 import pandas as pd
 
 from ..data_loader import (
-    load_movie_metrics,
-    load_content_features
+    load_filtered_movie_metrics,
 )
 
 
@@ -19,7 +18,32 @@ def filter_movies_by_budget(
     known_budget_only=True
 ):
 
-    df = load_movie_metrics().copy()
+    if budget is not None:
+        if max_budget is not None:
+            raise ValueError("Use either budget or max_budget, not both.")
+        max_budget = budget
+
+    if min_budget is not None and min_budget < 0:
+        raise ValueError("min_budget cannot be negative.")
+    if max_budget is not None and max_budget <= 0:
+        raise ValueError("max_budget must be greater than zero.")
+    if min_budget is not None and max_budget is not None and min_budget > max_budget:
+        raise ValueError("min_budget cannot exceed max_budget.")
+
+    if isinstance(genres, str):
+        genres = [genres]
+
+    df = load_filtered_movie_metrics(
+        min_budget=min_budget,
+        max_budget=max_budget,
+        min_votes=min_votes,
+        require_positive_roi=require_positive_roi,
+        min_rating=min_rating,
+        start_year=start_year,
+        end_year=end_year,
+        genres=genres,
+        known_budget_only=known_budget_only,
+    )
 
     # Normalize numeric columns
     numeric_columns = [
@@ -37,142 +61,5 @@ def filter_movies_by_budget(
                 df[column],
                 errors="coerce"
             )
-
-    # Backward compatibility:
-    # budget is interpreted as maximum budget.
-    if budget is not None:
-
-        if max_budget is not None:
-            raise ValueError(
-                "Use either budget or max_budget, not both."
-            )
-
-        max_budget = budget
-
-    if min_budget is not None and min_budget < 0:
-        raise ValueError(
-            "min_budget cannot be negative."
-        )
-
-    if max_budget is not None and max_budget <= 0:
-        raise ValueError(
-            "max_budget must be greater than zero."
-        )
-
-    if (
-        min_budget is not None
-        and max_budget is not None
-        and min_budget > max_budget
-    ):
-        raise ValueError(
-            "min_budget cannot exceed max_budget."
-        )
-
-    # Budget filtering
-    # budget_known = (
-    # df["budget"].notna()
-    # & (df["budget"] > 0)
-    # )
-    if known_budget_only:
-
-        df = df[
-            df["budget"].notna()
-            & (df["budget"] > 0)
-        ].copy()
-
-    if min_budget is not None:
-
-        df = df[
-            (
-                df["budget"].isna()
-                | (df["budget"] <= 0)
-                | (df["budget"] >= min_budget)
-            )
-        ].copy()
-
-    if max_budget is not None:
-
-        df = df[
-            (
-                df["budget"].isna()
-                | (df["budget"] <= 0)
-                | (df["budget"] <= max_budget)
-            )
-        ].copy()
-
-    # Vote count filtering
-    if min_votes is not None:
-
-        df = df[
-            df["vote_count"].notna()
-            & (df["vote_count"] >= min_votes)
-        ].copy()
-
-    # Rating filtering
-    if min_rating is not None:
-
-        df = df[
-            df["weighted_rating"].notna()
-            & (df["weighted_rating"] >= min_rating)
-        ].copy()
-
-    # Release year filtering
-    if start_year is not None:
-
-        df = df[
-            df["release_year"].notna()
-            & (df["release_year"] >= start_year)
-        ].copy()
-
-    if end_year is not None:
-
-        df = df[
-            df["release_year"].notna()
-            & (df["release_year"] <= end_year)
-        ].copy()
-
-    # Positive ROI filtering
-    if require_positive_roi:
-
-        roi_eligible = (
-            df["usable_for_roi"]
-            .fillna(False)
-            .astype(bool)
-        )
-
-        df = df[
-            roi_eligible
-            & df["roi_percent"].notna()
-            & (df["roi_percent"] > 0)
-        ].copy()
-
-    # Exact genre filtering
-    if genres:
-
-        if isinstance(genres, str):
-            genres = [genres]
-
-        selected_genres = {
-            genre.strip().casefold()
-            for genre in genres
-            if isinstance(genre, str) and genre.strip()
-        }
-
-        if selected_genres:
-
-            content_features = load_content_features()
-            genre_data = content_features["genres"]
-
-            matched_movies = genre_data[
-                genre_data["genre_name"]
-                .astype(str)
-                .str.strip()
-                .str.casefold()
-                .isin(selected_genres)
-            ]["movie_sk"].drop_duplicates()
-
-            df = df[
-                df["movie_sk"].isin(matched_movies)
-            ].copy()
 
     return df.reset_index(drop=True)

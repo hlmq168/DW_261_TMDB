@@ -1,6 +1,5 @@
 import logging
 import threading
-import time
 
 import pandas as pd
 from fastapi import APIRouter, HTTPException
@@ -27,11 +26,10 @@ router = APIRouter(
     tags=["Dashboard"],
 )
 
-CACHE_TTL_SECONDS = 300
 TRENDING_MIN_VOTES = 100
 TRENDING_TOP_N = 10
 
-_cache = {"payload": None, "expires_at": 0.0}
+_cache = {"payload": None}
 _cache_lock = threading.Lock()
 
 
@@ -154,16 +152,12 @@ def build_dashboard():
 
 @router.get("/")
 def get_dashboard(refresh: bool = False):
-    """Return dashboard data, cached for CACHE_TTL_SECONDS.
+    """Return cached dashboard data until explicitly refreshed.
 
     Pass ?refresh=true to force a rebuild.
     """
     with _cache_lock:
-        if (
-            not refresh
-            and _cache["payload"] is not None
-            and time.monotonic() < _cache["expires_at"]
-        ):
+        if not refresh and _cache["payload"] is not None:
             return _cache["payload"]
 
     try:
@@ -178,6 +172,5 @@ def get_dashboard(refresh: bool = False):
 
     with _cache_lock:
         _cache["payload"] = payload
-        _cache["expires_at"] = time.monotonic() + CACHE_TTL_SECONDS
 
     return payload

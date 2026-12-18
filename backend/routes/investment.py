@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from functools import lru_cache
 
-from tmdb_dss.data_loader import load_content_features
+from tmdb_dss.data_loader import load_movie_genres
 from tmdb_dss.decision.decision_engine import (
     run_investment_analysis,
 )
@@ -40,6 +40,7 @@ def analyze_investment(request: InvestmentRequest):
             objective=request.objective,
             min_votes=request.min_votes,
             top_n=request.top_n,
+            include_trending=False,
         )
 
         return result
@@ -52,7 +53,7 @@ def analyze_investment(request: InvestmentRequest):
 
 @lru_cache(maxsize=1)
 def get_available_genres():
-    genre_df = load_content_features()["genres"]
+    genre_df = load_movie_genres()
 
     genres = genre_df["genre_name"].dropna().astype(str).str.strip()
 

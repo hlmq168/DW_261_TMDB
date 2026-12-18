@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./Recommendations.css";
 const API_URL = "http://127.0.0.1:8000/api";
 const PAGE_SIZE = 12;
+const INITIAL_RECOMMENDATION_COUNT = 10;
 
 function formatScore(value) {
   if (value === null || value === undefined) return "N/A";
@@ -13,6 +14,7 @@ function Recommendations() {
   const [allMovies, setAllMovies] = useState([]);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
+  const [showAllRecommendations, setShowAllRecommendations] = useState(false);
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [loadingMovies, setLoadingMovies] = useState(false);
   const [loadingRecommendations, setLoadingRecommendations] = useState(false);
@@ -100,6 +102,7 @@ function Recommendations() {
 
   function clearRecommendations() {
     setRecommendations([]);
+    setShowAllRecommendations(false);
     setError("");
   }
 
@@ -128,6 +131,7 @@ function Recommendations() {
       setLoadingRecommendations(true);
       setError("");
       setRecommendations([]);
+      setShowAllRecommendations(false);
 
       const response = await fetch(`${API_URL}/recommendations/`, {
         method: "POST",
@@ -270,7 +274,12 @@ function Recommendations() {
         <section className="recommendation-section">
           <div className="section-heading">
             <h2>Recommended Movies</h2>
-            <p>{recommendations.length} results</p>
+            <p>
+              Showing {showAllRecommendations
+                ? recommendations.length
+                : Math.min(INITIAL_RECOMMENDATION_COUNT, recommendations.length)}
+              {` of ${recommendations.length}`}
+            </p>
           </div>
 
           <div className="table-container">
@@ -287,7 +296,14 @@ function Recommendations() {
               </thead>
 
               <tbody>
-                {recommendations.map((movie, index) => (
+                {recommendations
+                  .slice(
+                    0,
+                    showAllRecommendations
+                      ? recommendations.length
+                      : INITIAL_RECOMMENDATION_COUNT
+                  )
+                  .map((movie, index) => (
                   <tr key={movie.id || index}>
                     <td>{index + 1}</td>
                     <td>{movie.title}</td>
@@ -311,10 +327,20 @@ function Recommendations() {
                       {formatScore(movie.final_score)}
                     </td>
                   </tr>
-                ))}
+                  ))}
               </tbody>
             </table>
           </div>
+          {recommendations.length > INITIAL_RECOMMENDATION_COUNT &&
+            !showAllRecommendations && (
+              <button
+                className="show-more-button"
+                type="button"
+                onClick={() => setShowAllRecommendations(true)}
+              >
+                Show more
+              </button>
+            )}
         </section>
       )}
     </>

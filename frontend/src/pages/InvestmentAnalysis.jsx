@@ -33,8 +33,13 @@ function formatPercent(value) {
   return `${formatNumber(value, 2)}%`;
 }
 
+function formatBudgetInput(value) {
+  const digits = value.replace(/\D/g, "");
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
 function InvestmentAnalysis() {
-  const [budget, setBudget] = useState("50000000");
+  const [budget, setBudget] = useState("50,000,000");
   const [genres, setGenres] = useState([]);
   const [availableGenres, setAvailableGenres] = useState([]);
   const [genresLoading, setGenresLoading] = useState(true);
@@ -76,7 +81,7 @@ function InvestmentAnalysis() {
     setAnalysisData(null);
 
     const requestBody = {
-      budget: Number(budget),
+      budget: Number(budget.replaceAll(",", "")),
       genres: genres.length > 0 ? genres : null,
       objective,
       min_votes: Number(minVotes),
@@ -124,6 +129,9 @@ function InvestmentAnalysis() {
     : Array.isArray(investment.ranking)
       ? investment.ranking.slice(0, 5)
       : [];
+  const remainingRanking = Array.isArray(investment.ranking)
+    ? investment.ranking.slice(5)
+    : [];
 
   return (
     <div className="investment-page">
@@ -151,11 +159,13 @@ function InvestmentAnalysis() {
               <label htmlFor="budget">Maximum Movie Budget (USD)</label>
               <input
                 id="budget"
-                type="number"
-                min="1"
-                step="any"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9,]+"
                 value={budget}
-                onChange={(event) => setBudget(event.target.value)}
+                onChange={(event) =>
+                  setBudget(formatBudgetInput(event.target.value))
+                }
                 required
               />
               <small>
@@ -372,14 +382,14 @@ function InvestmentAnalysis() {
           
           <section className="investment-section">
             <div className="investment-section-heading">
-              <h2>Full Investment Ranking</h2>
+              <h2>Remaining Investment Ranking</h2>
               <p>
-                All {investment.ranking?.length || 0} movies ranked under the selected
+                Showing ranks 6–{investment.ranking?.length || 0} under the selected
                 investment objective.
               </p>
             </div>
 
-            {Array.isArray(investment.ranking) && investment.ranking.length > 0 ? (
+            {remainingRanking.length > 0 ? (
               <div className="investment-table-container">
                 <table className="investment-table">
                   <thead>
@@ -395,7 +405,7 @@ function InvestmentAnalysis() {
                   </thead>
 
                   <tbody>
-                    {investment.ranking.map(movie => (
+                    {remainingRanking.map(movie => (
                       <tr key={movie.tmdb_id || movie.movie_sk}>
                         <td>
                           <strong>#{movie.investment_rank}</strong>

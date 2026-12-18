@@ -5,6 +5,9 @@
 }
 
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
   height: 68px;
   background: #ffffff;
   border-bottom: 1px solid #e8eaf0;

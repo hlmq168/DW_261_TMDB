@@ -1,4 +1,5 @@
 import json
+import logging
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
@@ -9,6 +10,7 @@ router = APIRouter(
     prefix="/api/recommendations",
     tags=["Recommendations"],
 )
+logger = logging.getLogger(__name__)
 
 
 class RecommendationRequest(BaseModel):
@@ -33,7 +35,7 @@ def recommend_movies(request: RecommendationRequest):
                 "results": [],
             }
 
-        top_results = results.head(10)
+        top_results = results.head(20)
 
         # Convert pandas/numpy values and missing values
         # into JSON-compatible values.
@@ -51,7 +53,12 @@ def recommend_movies(request: RecommendationRequest):
         }
 
     except Exception as exc:
+        logger.exception(
+            "Recommendation generation failed for movie_id=%s",
+            request.movie_id,
+        )
+        detail = str(exc).strip() or type(exc).__name__
         raise HTTPException(
             status_code=500,
-            detail=f"Recommendation failed: {str(exc)}",
+            detail=f"Recommendation failed: {detail}",
         )

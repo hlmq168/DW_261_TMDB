@@ -1,6 +1,9 @@
+import pandas as pd
+
 from ..analytics.genre_trend import analyze_genre_trends
 from ..analytics.genre_prediction import predict_genre_potential
 from ..analytics.trending import get_trending_movies
+from ..data_loader import load_movie_genres
 
 from .budget_filter import filter_movies_by_budget
 from .investment_strategy import recommend_movies
@@ -13,7 +16,8 @@ def run_investment_analysis(
     genres=None,
     objective="BALANCED",
     min_votes=100,
-    top_n=20
+    top_n=20,
+    include_trending=True,
 ):
     """
     Run the end-to-end movie investment analysis.
@@ -53,10 +57,14 @@ def run_investment_analysis(
         target_genres = list(genres)
 
     # 4. Trending movies
-    trending = get_trending_movies(
-        genres=target_genres,
-        min_votes=min_votes,
-        top_n=100
+    trending = (
+        get_trending_movies(
+            genres=target_genres,
+            min_votes=min_votes,
+            top_n=100
+        )
+        if include_trending
+        else pd.DataFrame()
     )
 
     # 5. Budget filtering
@@ -66,11 +74,14 @@ def run_investment_analysis(
         min_votes=min_votes
     )
 
+    movie_genres = load_movie_genres()
+
     # 6. Investment ranking
     ranked = recommend_movies(
         candidates=candidates,
         objective=objective,
-        genre_potential=potential
+        genre_potential=potential,
+        movie_genres=movie_genres,
     )
 
     top_candidates = ranked.head(top_n)
