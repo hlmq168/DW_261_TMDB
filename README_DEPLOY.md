@@ -22,10 +22,8 @@ TMDB_Dataloader/
 ├── backend/          # FastAPI application and API routes
 ├── frontend/         # React application
 ├── src/tmdb_dss/     # Analytics and decision-support modules
-├── main.py           # BigQuery data loading pipeline
-├── split.py          # Source CSV splitting
-├── clean.sql         # Data cleaning
-├── table.sql         # Data Warehouse table creation
+├── etl/              # Extract, transform, Parquet load, and view creation
+├── sql/              # BigQuery analytics views
 ├── requirements.txt
 ├── README_DEPLOY.md
 ├── README_DSS.md
@@ -42,7 +40,7 @@ Configure your Google Cloud project and BigQuery dataset, then authenticate:
 gcloud auth application-default login
 ```
 
-For initial data loading and Data Warehouse setup, see [README_DEPLOY.md](README_DEPLOY.md).
+For initial data loading and Data Warehouse setup, see [README.md](README.md).
 
 ### 2. Start the Backend
 
