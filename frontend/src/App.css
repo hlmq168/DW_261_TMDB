@@ -139,6 +139,20 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+.movie-title-ellipsis {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.movie-card .movie-title-ellipsis {
+  display: block;
+  max-width: 100%;
+}
+
 .movie-card:hover {
   border-color: #a69df5;
   box-shadow: 0 5px 18px rgba(40, 35, 90, 0.07);

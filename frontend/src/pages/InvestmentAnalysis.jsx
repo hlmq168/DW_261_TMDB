@@ -346,7 +346,9 @@ function InvestmentAnalysis() {
                           <strong>#{movie.investment_rank}</strong>
                         </td>
                         <td>
-                          <strong>{movie.title}</strong>
+                          <strong className="movie-title-ellipsis" title={movie.title}>
+                            {movie.title}
+                          </strong>
                           <span className="investment-movie-year">
                             {movie.release_year || "Year unavailable"}
                           </span>
@@ -412,7 +414,9 @@ function InvestmentAnalysis() {
                         </td>
 
                         <td>
-                          <strong>{movie.title}</strong>
+                          <strong className="movie-title-ellipsis" title={movie.title}>
+                            {movie.title}
+                          </strong>
                           <span className="investment-movie-year">
                             {movie.release_year || "Year unavailable"}
                           </span>

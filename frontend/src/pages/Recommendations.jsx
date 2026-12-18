@@ -207,7 +207,9 @@ function Recommendations() {
                   onClick={() => handleSelectMovie(movie)}
                   disabled={loadingRecommendations}
                 >
-                  <strong>{movie.title}</strong>
+                  <strong className="movie-title-ellipsis" title={movie.title}>
+                    {movie.title}
+                  </strong>
                   <span>
                     {movie.release_year || movie.release_date || "Year unknown"}
                   </span>
@@ -306,7 +308,11 @@ function Recommendations() {
                   .map((movie, index) => (
                   <tr key={movie.id || index}>
                     <td>{index + 1}</td>
-                    <td>{movie.title}</td>
+                    <td>
+                      <span className="movie-title-ellipsis" title={movie.title}>
+                        {movie.title}
+                      </span>
+                    </td>
                     <td>
                       {formatScore(
                         movie.content_similarity ??
